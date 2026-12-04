@@ -1,9 +1,9 @@
 "use client";
 
 import useProfilePhoto from "hooks/useProfilePhoto";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import CheckedImage from "./CheckedImage";
 import Identicon from "./Identicon";
 
 interface VouchProps {
@@ -36,13 +36,13 @@ const Vouch: React.FC<VouchProps> = ({
     <Link key={key} href={pohId && href}>
       <div className="group relative flex">
         {photoUrl ? (
-          <Image
+          <CheckedImage
             className={avatarClassName}
             alt="image"
-            src={photoUrl}
-            width={64}
-            height={64}
-            unoptimized={true} //Skips cache
+            url={photoUrl}
+            errorFallback={
+              <Identicon key={key} address={address} diameter={32} />
+            }
           />
         ) : (
           <Identicon key={key} address={address} diameter={32} />

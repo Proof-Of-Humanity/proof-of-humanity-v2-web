@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CheckedImage from "./CheckedImage";
 import LoadableImage from "./LoadableImage";
 import MediaFallback from "./MediaFallback";
 
@@ -43,11 +44,20 @@ export default function Previewed(props: PreviewedProps) {
             />
           ) : (
             <div onClick={(event) => event.stopPropagation()}>
-              <LoadableImage
-                alt="Preview"
-                className="max-h-[90vh] max-w-[90vw] object-contain"
-                src={props.uri}
-              />
+              {/* blob: URIs are object URLs of the user's own capture in this tab. */}
+              {props.uri.startsWith("blob:") ? (
+                <LoadableImage
+                  alt="Preview"
+                  className="max-h-[90vh] max-w-[90vw] object-contain"
+                  src={props.uri}
+                />
+              ) : (
+                <CheckedImage
+                  alt="Preview"
+                  className="max-h-[90vh] max-w-[90vw] object-contain"
+                  url={props.uri}
+                />
+              )}
             </div>
           )}
         </div>
