@@ -2,8 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Identicon from "components/Identicon";
-import LoadableImage from "components/LoadableImage";
+import CheckedImage from "components/CheckedImage";
 import { getRegistrationPhoto } from "data/evidence";
+import { toGatewayUrl } from "utils/imageGuard";
 import { safeIpfsUrl } from "utils/ipfs";
 
 interface ReferralAvatarProps {
@@ -29,14 +30,14 @@ const ReferralAvatar: React.FC<ReferralAvatarProps> = ({
     enabled: !!evidenceUri,
   });
   // Profile-controlled path; an invalid URI falls back to the identicon.
-  const photoUrl = safeIpfsUrl(photo);
+  const photoUrl = toGatewayUrl(safeIpfsUrl(photo));
   const identicon = <Identicon address={address} diameter={diameter} />;
 
   if (!photoUrl) return identicon;
   return (
-    <LoadableImage
+    <CheckedImage
       alt={alt}
-      src={photoUrl}
+      url={photoUrl}
       className={className}
       errorFallback={identicon}
     />

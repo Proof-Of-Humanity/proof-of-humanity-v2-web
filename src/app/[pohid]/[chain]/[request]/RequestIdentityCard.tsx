@@ -9,7 +9,7 @@ import {
   WalletReferenceRow,
 } from "components/IdentityReferenceRow";
 import Label from "components/Label";
-import LoadableImage from "components/LoadableImage";
+import CheckedImage from "components/CheckedImage";
 import MediaFallback from "components/MediaFallback";
 import Previewed from "components/Previewed";
 import TimeAgo from "components/TimeAgo";
@@ -23,6 +23,7 @@ import type {
   RegistrationFile,
 } from "types/docs";
 import { prettifyId } from "utils/identifier";
+import { toGatewayUrl } from "utils/imageGuard";
 import { ipfsFetch, safeIpfsUrl } from "utils/ipfs";
 import type { Address } from "viem";
 import type {
@@ -116,7 +117,7 @@ function ProfileSummary({
   bioClassName: string;
   nameClassName: string;
 }) {
-  const photoUrl = safeIpfsUrl(registrationFile?.photo);
+  const photoUrl = toGatewayUrl(safeIpfsUrl(registrationFile?.photo));
 
   return (
     <>
@@ -125,11 +126,11 @@ function ProfileSummary({
           kind="image"
           uri={photoUrl}
           trigger={
-            <LoadableImage
+            <CheckedImage
               className="h-32 w-32 cursor-pointer rounded-full object-cover md:bg-cover md:bg-center md:bg-no-repeat"
               alt="image"
               fallbackLabel="Profile photo unavailable"
-              src={photoUrl}
+              url={photoUrl}
             />
           }
         />

@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const getGatewayOrigin = () => {
+export const getGatewayOrigin = () => {
   const gateway = process.env.REACT_APP_IPFS_GATEWAY?.trim().replace(
     /^https?:\/\//i,
     "",
@@ -31,14 +31,6 @@ export const safeIpfsUrl = (uri?: string | null) => {
   } catch {
     return null;
   }
-};
-
-export const ipfs = (uri: string) => {
-  const url = safeIpfsUrl(uri);
-
-  if (!url) throw new Error("Invalid IPFS URI.");
-
-  return url;
 };
 
 export const ipfsFetch = async <F>(ipfsURI: string) => {
