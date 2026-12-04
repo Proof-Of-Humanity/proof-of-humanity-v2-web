@@ -90,4 +90,10 @@ describe("markdown links", () => {
     );
     expect(container.querySelector("a, [href], button")).toBeNull();
   });
+
+  it("keeps the text of a link with an empty target", () => {
+    const { container } = render(<MarkdownText text="see [note]() here" />);
+    expect(container).toHaveTextContent("see note here");
+    expect(container.querySelector("a, [href], button")).toBeNull();
+  });
 });
