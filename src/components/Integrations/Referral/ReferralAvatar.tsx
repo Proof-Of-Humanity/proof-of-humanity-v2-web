@@ -3,9 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 import Identicon from "components/Identicon";
 import CheckedImage from "components/CheckedImage";
+import { PhotoNotPreviewedLabel } from "components/PhotoNotPreviewed";
 import { getRegistrationPhoto } from "data/evidence";
 import { toGatewayUrl } from "utils/imageGuard";
-import { safeIpfsUrl } from "utils/ipfs";
+import { photoRef, safeIpfsUrl } from "utils/ipfs";
 
 interface ReferralAvatarProps {
   address: `0x${string}`;
@@ -29,17 +30,26 @@ const ReferralAvatar: React.FC<ReferralAvatarProps> = ({
     queryFn: () => getRegistrationPhoto(evidenceUri!),
     enabled: !!evidenceUri,
   });
-  // Profile-controlled path; an invalid URI falls back to the identicon.
   const photoUrl = toGatewayUrl(safeIpfsUrl(photo));
-  const identicon = <Identicon address={address} diameter={diameter} />;
+  const notPreviewed = (
+    <PhotoNotPreviewedLabel
+      className={`${className} p-1 text-[10px] leading-tight`}
+      compact={diameter <= 32}
+    />
+  );
 
-  if (!photoUrl) return identicon;
+  if (!photoUrl)
+    return photoRef(photo) ? (
+      notPreviewed
+    ) : (
+      <Identicon address={address} diameter={diameter} />
+    );
   return (
     <CheckedImage
       alt={alt}
       url={photoUrl}
       className={className}
-      errorFallback={identicon}
+      errorFallback={notPreviewed}
     />
   );
 };

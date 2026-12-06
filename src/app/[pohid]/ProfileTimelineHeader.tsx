@@ -1,13 +1,12 @@
 "use client";
 
-import CheckedImage from "components/CheckedImage";
+import ProfilePhoto from "components/ProfilePhoto";
 import ErrorBoundary from "components/ErrorBoundary";
 import { useSuspenseIPFS } from "hooks/useIPFS";
 import { Suspense } from "react";
 import { EvidenceFile, RegistrationFile } from "types/docs";
 import { shortenAddress } from "utils/address";
-import { toGatewayUrl } from "utils/imageGuard";
-import { safeIpfsUrl } from "utils/ipfs";
+import { photoRef } from "utils/ipfs";
 import { getDisplayName } from "utils/name";
 import { Address } from "viem";
 
@@ -28,22 +27,17 @@ function HeaderContent({
   const [data] = useSuspenseIPFS<RegistrationFile>(evidenceURI?.fileURI);
 
   const name = getDisplayName(data, claimer.name);
-  const photoUrl = toGatewayUrl(safeIpfsUrl(data?.photo));
-  const placeholder = (
-    <div className="-ml-1 h-12 w-12 shrink-0 rounded-full bg-slate-200" />
-  );
-
   return (
     <div className="mb-6 flex items-center gap-3">
-      {photoUrl ? (
-        <CheckedImage
+      {photoRef(data?.photo) ? (
+        <ProfilePhoto
           alt="Profile photo"
           className="-ml-1 h-12 w-12 shrink-0 rounded-full object-cover"
-          url={photoUrl}
-          errorFallback={placeholder}
+          cardClassName="-ml-1 h-12 min-w-12 shrink-0 flex-row gap-2 rounded-xl px-2 py-1 text-left"
+          value={data?.photo}
         />
       ) : (
-        placeholder
+        <div className="-ml-1 h-12 w-12 shrink-0 rounded-full bg-slate-200" />
       )}
       <div className="min-w-0">
         <div className="text-primaryText flex items-center gap-2 text-sm font-medium">

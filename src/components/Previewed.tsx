@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import CheckedImage from "./CheckedImage";
 import LoadableImage from "./LoadableImage";
 import MediaFallback from "./MediaFallback";
@@ -9,7 +9,10 @@ type PreviewedProps = {
   /** Element that opens the fullscreen preview when activated. */
   trigger: JSX.Element;
   uri: string;
-} & ({ kind: "image" } | { kind: "video"; openInNewTabOnError?: boolean });
+} & (
+  | { kind: "image"; fallback?: ReactNode }
+  | { kind: "video"; openInNewTabOnError?: boolean }
+);
 
 export default function Previewed(props: PreviewedProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -55,6 +58,7 @@ export default function Previewed(props: PreviewedProps) {
                 <CheckedImage
                   alt="Preview"
                   className="max-h-[90vh] max-w-[90vw] object-contain"
+                  errorFallback={props.fallback}
                   url={props.uri}
                 />
               )}

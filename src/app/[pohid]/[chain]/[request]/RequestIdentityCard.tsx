@@ -9,7 +9,7 @@ import {
   WalletReferenceRow,
 } from "components/IdentityReferenceRow";
 import Label from "components/Label";
-import CheckedImage from "components/CheckedImage";
+import ProfilePhoto from "components/ProfilePhoto";
 import MediaFallback from "components/MediaFallback";
 import Previewed from "components/Previewed";
 import TimeAgo from "components/TimeAgo";
@@ -23,7 +23,6 @@ import type {
   RegistrationFile,
 } from "types/docs";
 import { prettifyId } from "utils/identifier";
-import { toGatewayUrl } from "utils/imageGuard";
 import { ipfsFetch, safeIpfsUrl } from "utils/ipfs";
 import type { Address } from "viem";
 import type {
@@ -117,22 +116,15 @@ function ProfileSummary({
   bioClassName: string;
   nameClassName: string;
 }) {
-  const photoUrl = toGatewayUrl(safeIpfsUrl(registrationFile?.photo));
-
   return (
     <>
-      {registrationFile && photoUrl && (
-        <Previewed
-          kind="image"
-          uri={photoUrl}
-          trigger={
-            <CheckedImage
-              className="h-32 w-32 cursor-pointer rounded-full object-cover md:bg-cover md:bg-center md:bg-no-repeat"
-              alt="image"
-              fallbackLabel="Profile photo unavailable"
-              url={photoUrl}
-            />
-          }
+      {registrationFile && (
+        <ProfilePhoto
+          alt="image"
+          className="h-32 w-32 cursor-pointer rounded-full object-cover md:bg-cover md:bg-center md:bg-no-repeat"
+          cardClassName="h-32 w-32 rounded-2xl"
+          previewable
+          value={registrationFile.photo}
         />
       )}
       <span className={nameClassName}>{displayedClaimerName}</span>

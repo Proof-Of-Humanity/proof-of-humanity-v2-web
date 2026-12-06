@@ -3,8 +3,11 @@
 import useProfilePhoto from "hooks/useProfilePhoto";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { toGatewayUrl } from "utils/imageGuard";
+import { safeIpfsUrl } from "utils/ipfs";
 import CheckedImage from "./CheckedImage";
 import Identicon from "./Identicon";
+import { PhotoNotPreviewedLabel } from "./PhotoNotPreviewed";
 
 interface VouchProps {
   isActive: boolean | undefined;
@@ -30,7 +33,11 @@ const Vouch: React.FC<VouchProps> = ({
   const avatarClassName = `w-8 h-8 rounded-full cursor-pointer object-cover ${
     !isActive ? "opacity-25" : ""
   }`;
-  const photoUrl = useProfilePhoto(evidenceUri);
+  const photo = useProfilePhoto(evidenceUri);
+  const photoUrl = toGatewayUrl(safeIpfsUrl(photo));
+  const notPreviewed = (
+    <PhotoNotPreviewedLabel compact className={avatarClassName} />
+  );
 
   return (
     <Link key={key} href={pohId && href}>
@@ -40,10 +47,10 @@ const Vouch: React.FC<VouchProps> = ({
             className={avatarClassName}
             alt="image"
             url={photoUrl}
-            errorFallback={
-              <Identicon key={key} address={address} diameter={32} />
-            }
+            errorFallback={notPreviewed}
           />
+        ) : photo ? (
+          notPreviewed
         ) : (
           <Identicon key={key} address={address} diameter={32} />
         )}

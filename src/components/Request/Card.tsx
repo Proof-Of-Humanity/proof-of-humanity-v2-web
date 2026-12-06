@@ -15,7 +15,7 @@ import { shortenAddress } from "utils/address";
 import { getStatusTooltip, RequestStatus } from "utils/status";
 import { prettifyId } from "utils/identifier";
 import { toGatewayUrl } from "utils/imageGuard";
-import { safeIpfsUrl } from "utils/ipfs";
+import { photoRef, safeIpfsUrl } from "utils/ipfs";
 import { getDisplayName } from "utils/name";
 import { RequestsQueryItem } from "./Grid";
 import StatusBadge from "./StatusBadge";
@@ -125,7 +125,7 @@ const Content = ({
 
   return (
     <>
-      {photo ? (
+      {photoRef(data?.photo) ? (
         <CheckedImage
           alt={name || "Profile photo"}
           className={cn(
@@ -134,7 +134,7 @@ const Content = ({
               ? "request-card-media"
               : "inset-0 h-full transition-transform duration-200 ease-premium group-hover:scale-105",
           )}
-          fallbackLabel="Profile photo unavailable"
+          fallbackLabel="Photo not previewed"
           url={photo}
         />
       ) : isMediaLoading ? (

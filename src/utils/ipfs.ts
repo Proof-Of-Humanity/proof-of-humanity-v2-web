@@ -15,6 +15,10 @@ export const getGatewayOrigin = () => {
   }
 };
 
+/** A stored photo reference as a trimmed non-empty string; registration JSON is not validated, so anything else is null. */
+export const photoRef = (value: unknown): string | null =>
+  typeof value === "string" ? value.trim() || null : null;
+
 export const safeIpfsUrl = (uri?: string | null) => {
   if (!uri) return null;
   const gatewayOrigin = getGatewayOrigin();
