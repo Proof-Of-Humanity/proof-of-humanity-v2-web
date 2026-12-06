@@ -3,6 +3,7 @@
 import { twMerge } from "tailwind-merge";
 import { getSafeNavigationUrl, openExternalUrl } from "utils/externalLink";
 import { toGatewayUrl } from "utils/imageGuard";
+import { safeIpfsUrl } from "utils/ipfs";
 import MediaFallback from "./MediaFallback";
 
 // A stored value can be megabytes long (a crafted data: URI).
@@ -50,7 +51,7 @@ const ImageOffIcon = () => (
 
 /** Gateway refs open in a plain new tab, other https hosts after a confirm, anything else stays text. */
 const OpenPhoto = ({ value }: { value: string }) => {
-  const gatewayUrl = toGatewayUrl(value);
+  const gatewayUrl = toGatewayUrl(safeIpfsUrl(value));
   if (gatewayUrl)
     return (
       <a

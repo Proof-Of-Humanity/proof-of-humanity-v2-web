@@ -25,6 +25,16 @@ describe("PhotoNotPreviewedCard", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it("links a gateway path that carries a query, as the preview accepts it", () => {
+    render(
+      <PhotoNotPreviewedCard
+        value={`/ipfs/${CID}/photo.svg?filename=photo.svg`}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Open in a new tab" });
+    expect(link.getAttribute("href")).toMatch(new RegExp(`^${GATEWAY_URL}/`));
+  });
+
   it("opens a photo on another host only after the confirm names it", async () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
