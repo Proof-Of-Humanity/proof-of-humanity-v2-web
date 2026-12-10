@@ -11,6 +11,8 @@ interface LoadableImageProps {
   className?: string;
   fallbackLabel?: string;
   errorFallback?: ReactNode;
+  /** Called when the browser cannot decode `src`. */
+  onError?: () => void;
 }
 
 export default function LoadableImage({
@@ -19,8 +21,11 @@ export default function LoadableImage({
   className,
   fallbackLabel = "Image unavailable",
   errorFallback,
+  onError,
 }: LoadableImageProps) {
   const imageRef = useRef<HTMLImageElement>(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
@@ -34,16 +39,17 @@ export default function LoadableImage({
 
     setIsLoading(false);
     setHasError(image.naturalWidth === 0);
+    if (image.naturalWidth === 0) onErrorRef.current?.();
   }, [src]);
 
   return (
     <>
       {isLoading && !hasError ? <MediaFallback className={className} /> : null}
-      {hasError ? (
-        (errorFallback ?? (
-          <MediaFallback error label={fallbackLabel} className={className} />
-        ))
-      ) : null}
+      {hasError
+        ? (errorFallback ?? (
+            <MediaFallback error label={fallbackLabel} className={className} />
+          ))
+        : null}
       <img
         ref={imageRef}
         alt={alt}
@@ -57,6 +63,7 @@ export default function LoadableImage({
         onError={() => {
           setIsLoading(false);
           setHasError(true);
+          onErrorRef.current?.();
         }}
       />
     </>

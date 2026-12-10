@@ -1,12 +1,12 @@
 "use client";
 
+import ProfilePhoto from "components/ProfilePhoto";
 import ErrorBoundary from "components/ErrorBoundary";
 import { useSuspenseIPFS } from "hooks/useIPFS";
-import Image from "next/image";
 import { Suspense } from "react";
 import { EvidenceFile, RegistrationFile } from "types/docs";
 import { shortenAddress } from "utils/address";
-import { safeIpfsUrl } from "utils/ipfs";
+import { photoRef } from "utils/ipfs";
 import { getDisplayName } from "utils/name";
 import { Address } from "viem";
 
@@ -27,18 +27,14 @@ function HeaderContent({
   const [data] = useSuspenseIPFS<RegistrationFile>(evidenceURI?.fileURI);
 
   const name = getDisplayName(data, claimer.name);
-  const photoUrl = safeIpfsUrl(data?.photo);
-
   return (
     <div className="mb-6 flex items-center gap-3">
-      {photoUrl ? (
-        <Image
+      {photoRef(data?.photo) ? (
+        <ProfilePhoto
           alt="Profile photo"
           className="-ml-1 h-12 w-12 shrink-0 rounded-full object-cover"
-          src={photoUrl}
-          width={48}
-          height={48}
-          unoptimized={true}
+          cardClassName="-ml-1 h-12 min-w-12 shrink-0 flex-row gap-2 rounded-xl px-2 py-1 text-left"
+          value={data?.photo}
         />
       ) : (
         <div className="-ml-1 h-12 w-12 shrink-0 rounded-full bg-slate-200" />

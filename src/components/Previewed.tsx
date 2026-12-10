@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import CheckedImage from "./CheckedImage";
 import LoadableImage from "./LoadableImage";
 import MediaFallback from "./MediaFallback";
 
@@ -8,7 +9,10 @@ type PreviewedProps = {
   /** Element that opens the fullscreen preview when activated. */
   trigger: JSX.Element;
   uri: string;
-} & ({ kind: "image" } | { kind: "video"; openInNewTabOnError?: boolean });
+} & (
+  | { kind: "image"; fallback?: ReactNode }
+  | { kind: "video"; openInNewTabOnError?: boolean }
+);
 
 export default function Previewed(props: PreviewedProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,11 +47,21 @@ export default function Previewed(props: PreviewedProps) {
             />
           ) : (
             <div onClick={(event) => event.stopPropagation()}>
-              <LoadableImage
-                alt="Preview"
-                className="max-h-[90vh] max-w-[90vw] object-contain"
-                src={props.uri}
-              />
+              {/* blob: URIs are object URLs of the user's own capture in this tab. */}
+              {props.uri.startsWith("blob:") ? (
+                <LoadableImage
+                  alt="Preview"
+                  className="max-h-[90vh] max-w-[90vw] object-contain"
+                  src={props.uri}
+                />
+              ) : (
+                <CheckedImage
+                  alt="Preview"
+                  className="max-h-[90vh] max-w-[90vw] object-contain"
+                  errorFallback={props.fallback}
+                  url={props.uri}
+                />
+              )}
             </div>
           )}
         </div>
