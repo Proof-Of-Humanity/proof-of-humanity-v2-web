@@ -10,7 +10,8 @@ type MarkdownLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 
 /** Gateway links open directly; any other href goes through `UnverifiedLink`; an empty href keeps its text. */
 const MarkdownLink = ({ href, children, className }: MarkdownLinkProps) => {
-  if (!href?.trim()) return <span className={className}>{children}</span>;
+  if (typeof href !== "string" || !href.trim())
+    return <span className={className}>{children}</span>;
   const gatewayUrl = toGatewayUrl(href);
   if (gatewayUrl)
     return (

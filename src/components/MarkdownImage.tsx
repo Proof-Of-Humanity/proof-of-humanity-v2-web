@@ -32,7 +32,7 @@ const MarkdownImage = ({ src, alt, title }: MarkdownImageProps) => {
         src={image.src}
         alt={alt ?? ""}
         title={title}
-        className="max-w-full"
+        className="max-h-[600px] max-w-full object-contain"
         onError={() => setBroken(true)}
       />
     );
@@ -65,7 +65,6 @@ const MarkdownImage = ({ src, alt, title }: MarkdownImageProps) => {
         {alt}
         <button
           type="button"
-          title={externalUrl}
           className="text-orange cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-peach"
           onClick={() => openExternalUrl(externalUrl)}
         >

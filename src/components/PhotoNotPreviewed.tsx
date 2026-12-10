@@ -5,9 +5,7 @@ import { getSafeNavigationUrl, openExternalUrl } from "utils/externalLink";
 import { toGatewayUrl } from "utils/imageGuard";
 import { safeIpfsUrl } from "utils/ipfs";
 import MediaFallback from "./MediaFallback";
-
-// A stored value can be megabytes long (a crafted data: URI).
-const MAX_SHOWN_CHARS = 120;
+import UnverifiedLink from "./UnverifiedLink";
 
 const OPEN_PROFILE_HINT = "Photo not previewed, open the profile to view it";
 
@@ -76,10 +74,8 @@ const OpenPhoto = ({ value }: { value: string }) => {
       </button>
     );
   return (
-    <span className="max-h-12 select-all overflow-auto break-all">
-      {value.length > MAX_SHOWN_CHARS
-        ? `${value.slice(0, MAX_SHOWN_CHARS)}…`
-        : value}
+    <span className="max-h-24 overflow-auto">
+      <UnverifiedLink value={value} />
     </span>
   );
 };

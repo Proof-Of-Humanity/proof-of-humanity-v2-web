@@ -1,8 +1,14 @@
-/** Returns the normalised URL when `value` is an absolute https URL, else undefined. */
-export const getSafeNavigationUrl = (value: string): string | undefined => {
+const MAX_NAVIGATION_URL_CHARS = 2048;
+
+/** Returns the normalised URL when `value` is an absolute https URL of at most 2048 characters with no credentials. */
+export const getSafeNavigationUrl = (value: unknown): string | undefined => {
+  if (typeof value !== "string" || value.length > MAX_NAVIGATION_URL_CHARS)
+    return undefined;
   try {
     const url = new URL(value.trim());
-    return url.protocol === "https:" ? url.href : undefined;
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.href
+      : undefined;
   } catch {
     return undefined;
   }
