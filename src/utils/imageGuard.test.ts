@@ -867,6 +867,39 @@ describe("JPEG second images", () => {
     const small = image(16, 16);
     expect(check(mpf(small, [small, small, small]))).not.toBeNull();
   });
+
+  const emptyMpf = [0xff, 0xe2, 0x00, 0x06, 0x4d, 0x50, 0x46, 0x00];
+
+  it("refuses one frame with a valid MPF segment and a second MPF segment", () => {
+    const small = image(16, 16);
+    const valid = mpf(small, [small]);
+    expect(check(valid)).not.toBeNull();
+    const twice = join(
+      valid.subarray(0, 2),
+      Uint8Array.from(emptyMpf),
+      valid.subarray(2),
+    );
+    expect(check(twice)).toBeNull();
+  });
+
+  it("stops at the second of 100000 repeated MPF segments", () => {
+    const file = jpegFile([
+      ...new Array(100_000).fill(emptyMpf),
+      sof(16, 16),
+      sos,
+    ]);
+    const push = vi.spyOn(Array.prototype, "push");
+    let result: string | null;
+    let pushes: number;
+    try {
+      result = check(file);
+    } finally {
+      pushes = push.mock.calls.length;
+      push.mockRestore();
+    }
+    expect(result).toBeNull();
+    expect(pushes).toBeLessThan(10);
+  });
 });
 
 describe("animated WebP", () => {
