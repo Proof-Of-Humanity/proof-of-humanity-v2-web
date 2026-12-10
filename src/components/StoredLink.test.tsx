@@ -21,7 +21,8 @@ describe("StoredLink", () => {
     const { container } = render(
       <StoredLink value="/ipfs/not-a-cid">Policy</StoredLink>,
     );
-    expect(container.querySelector("a, [href], button")).toBeNull();
+    expect(container.querySelector("a, [href]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Policy" })).toBeNull();
   });
 });
 

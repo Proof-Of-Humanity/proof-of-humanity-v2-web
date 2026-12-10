@@ -60,6 +60,33 @@ describe("markdown images", () => {
     expect(document.querySelector("img")).toBeNull();
   });
 
+  it("bounds a checked image to the column and a fixed height, whatever its size", () => {
+    useCheckedImage.mockReturnValueOnce({
+      status: "ready",
+      src: "blob:checked",
+      ref: () => {},
+    } as never);
+    renderViewer("![x](https://other.example/x.png)");
+    const img = document.querySelector("img");
+    expect(img).toHaveClass("max-w-full", "object-contain");
+    expect(img?.className).toMatch(
+      /(^|\s)max-h-\[\d+(px|rem|em|ch|vh|svh|dvh|lvh)\](\s|$)/,
+    );
+  });
+
+  it("puts no part of an off-gateway image URL in an attribute", () => {
+    const { container } = renderViewer(
+      `![alt](https://other.example/${"q".repeat(1500)}.png)`,
+    );
+    expect(
+      screen.getByRole("button", { name: /other\.example/ }),
+    ).toBeVisible();
+    const attributes = [...container.querySelectorAll("*")].flatMap((el) => [
+      ...el.attributes,
+    ]);
+    expect(attributes.some((a) => a.value.includes("qqqqqqqq"))).toBe(false);
+  });
+
   it("keeps images out of evidence descriptions", () => {
     render(<MarkdownText text={`![photo](ipfs://${CID})`} />);
     expect(document.querySelector("img")).toBeNull();
@@ -88,7 +115,8 @@ describe("markdown links", () => {
     const { container } = render(
       <MarkdownText text="[x](javascript:alert(1))" />,
     );
-    expect(container.querySelector("a, [href], button")).toBeNull();
+    expect(container.querySelector("a, [href]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "x" })).toBeNull();
   });
 
   it("keeps the text of a link with an empty target", () => {
@@ -96,4 +124,20 @@ describe("markdown links", () => {
     expect(container).toHaveTextContent("see note here");
     expect(container.querySelector("a, [href], button")).toBeNull();
   });
+});
+
+describe("markdown text from stored values of any type", () => {
+  it.each([[1], [true], [{}], [[]], [null], [0], ["   "]])(
+    "renders nothing for %j",
+    (value) => {
+      let container: HTMLElement | undefined;
+      expect(
+        () =>
+          ({ container } = render(
+            <MarkdownText text={value as unknown as string} />,
+          )),
+      ).not.toThrow();
+      expect(container).toBeEmptyDOMElement();
+    },
+  );
 });

@@ -62,8 +62,14 @@ describe("PhotoNotPreviewedCard", () => {
     "photo.png",
   ])("shows %s as text with no href", (value) => {
     const { container } = render(<PhotoNotPreviewedCard value={value} />);
-    expect(container.querySelector("a, [href], button")).toBeNull();
-    expect(screen.getByText(value)).toBeVisible();
+    expect(container.querySelector("a, [href]")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Open in a new tab" }),
+    ).toBeNull();
+    expect(
+      screen.getByText(`(Link could not be verified: ${value})`),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeVisible();
   });
 });
 
@@ -71,9 +77,12 @@ describe("PhotoNotPreviewedCard with a long value", () => {
   it("shows at most 120 characters and never the full value", () => {
     const value = `data:image/svg+xml;base64,${"A".repeat(1_000_000)}`;
     const { container } = render(<PhotoNotPreviewedCard value={value} />);
-    const shown = screen.getByText(/^data:image/).textContent ?? "";
-    expect(shown.length).toBeLessThanOrEqual(121);
-    expect(shown.endsWith("…")).toBe(true);
+    const shown =
+      screen.getByText(/^\(Link could not be verified: /).textContent ?? "";
+    expect(shown).toBe(`(Link could not be verified: ${value.slice(0, 120)}…)`);
+    expect(
+      screen.getByRole("button", { name: "Show full link" }),
+    ).toBeVisible();
     expect(container.innerHTML.length).toBeLessThan(5_000);
   });
 });
