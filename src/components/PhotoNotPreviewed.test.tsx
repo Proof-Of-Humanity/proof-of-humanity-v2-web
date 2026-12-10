@@ -41,7 +41,7 @@ describe("PhotoNotPreviewedCard", () => {
     const { container } = render(
       <PhotoNotPreviewedCard value="https://other.example/photo.svg" />,
     );
-    expect(container.querySelector("a, [href]")).toBeNull();
+    expect(container.querySelector("a, [href], [title]")).toBeNull();
 
     await userEvent.click(
       screen.getByRole("button", { name: "Open in a new tab" }),

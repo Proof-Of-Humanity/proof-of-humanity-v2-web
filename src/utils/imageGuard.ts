@@ -97,12 +97,6 @@ const png = (b: Uint8Array): ImageInfo | null => {
 const isJpegFrameHeader = (m: number) =>
   m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc;
 
-/**
- * Walks JPEG markers from the SOI at `start` the way libjpeg does: bytes up to the next 0xFF that starts a marker are
- * skipped (stray bytes, 0xFF fill, 0xFF00), SOI, TEM and RSTn stand alone. Returns the index just past EOI, the
- * index of the marker `visit` stopped at, the length when the bytes end first, or -1 for a segment length below 2 or
- * a reserved marker, which decoders reject. The size reader and the structure check both use it.
- */
 const walkJpeg = (
   b: Uint8Array,
   visit: (marker: number, at: number) => boolean,
@@ -350,10 +344,6 @@ interface JpegImage {
   mpf: { at: number; end: number }[];
 }
 
-/**
- * Reads the JPEG whose SOI is at `start`, or null unless it has exactly one frame header and at most MAX_JPEG_SCANS
- * scans. Decoders differ on which of several frame headers they use, and each progressive scan is another full pass.
- */
 const readJpegAt = (b: Uint8Array, start: number): JpegImage | null => {
   if (b[start] !== 0xff || b[start + 1] !== 0xd8) return null;
   const image: JpegImage = { width: 0, height: 0, end: 0, mpf: [] };
@@ -382,7 +372,6 @@ const readJpegAt = (b: Uint8Array, start: number): JpegImage | null => {
     : null;
 };
 
-/** The SOI positions an MPF index lists after the first image (CIPA DC-007), or null when the index is malformed. */
 const readMpfStarts = (
   b: Uint8Array,
   segments: JpegImage["mpf"],
@@ -432,7 +421,6 @@ const readMpfStarts = (
   return starts;
 };
 
-/** Browsers decode every image MPF lists and any JPEG after the first EOI, so they all share the pixel budget. */
 const isAllowedJpeg = (
   b: Uint8Array,
   info: ImageInfo,
@@ -495,7 +483,6 @@ interface CheckPool {
   waiting: (() => void)[];
 }
 
-/** Gateway files and other hosts queue apart, so a stalled host cannot hold up gateway images. */
 const gatewayPool: CheckPool = { running: 0, waiting: [] };
 const otherPool: CheckPool = { running: 0, waiting: [] };
 

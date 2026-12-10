@@ -1,6 +1,6 @@
 const MAX_NAVIGATION_URL_CHARS = 2048;
 
-/** Returns the normalised URL when `value` is an absolute https URL of at most 2048 characters with no credentials. */
+/** The normalised URL for an https URL of at most 2048 characters with no credentials, else undefined. */
 export const getSafeNavigationUrl = (value: unknown): string | undefined => {
   if (typeof value !== "string" || value.length > MAX_NAVIGATION_URL_CHARS)
     return undefined;

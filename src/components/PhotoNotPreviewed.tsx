@@ -66,7 +66,6 @@ const OpenPhoto = ({ value }: { value: string }) => {
     return (
       <button
         className={linkClassName}
-        title={new URL(externalUrl).host}
         type="button"
         onClick={() => openExternalUrl(externalUrl)}
       >
