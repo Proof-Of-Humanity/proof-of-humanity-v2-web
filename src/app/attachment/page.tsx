@@ -5,13 +5,14 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import React, { Suspense } from "react";
 import FileViewer from "components/FileViewer";
+import { toGatewayUrl } from "utils/imageGuard";
 import { safeIpfsUrl } from "utils/ipfs";
 import Header from "./Header";
 
 const AttachmentDisplay: React.FC = () => {
   const searchParams = useSearchParams();
   const rawUrl = searchParams.get("url");
-  const url = safeIpfsUrl(rawUrl);
+  const url = toGatewayUrl(safeIpfsUrl(rawUrl));
 
   return (
     <div className="app-container bg-primaryBackground py-8">

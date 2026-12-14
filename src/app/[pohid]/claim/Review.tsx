@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ObservableObject, ObservablePrimitiveBaseFns } from "@legendapp/state";
-import ExternalLink from "components/ExternalLink";
+import StoredLink from "components/StoredLink";
 import Field from "components/Field";
 import ActionButton from "components/ActionButton";
 import AuthGuard from "components/AuthGuard";
@@ -13,7 +13,6 @@ import InfoIcon from "icons/info.svg";
 import ExternalLinkIcon from "components/ExternalLinkIcon";
 import Image from "next/image";
 import { prettifyId } from "utils/identifier";
-import { ipfs } from "utils/ipfs";
 import { resolveTxState } from "utils/txState";
 import { Hash, formatEther } from "viem";
 import { useAccount, useChainId, useSwitchChain } from "wagmi";
@@ -146,14 +145,14 @@ function Review({
           Make sure you read and understand the Policy
         </p>
         <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-sm">
-          <ExternalLink
+          <StoredLink
             className="text-orange hover:text-orange/80 flex items-center gap-1 font-medium transition-colors duration-200"
-            href={ipfs(arbitrationInfo.policy)}
+            value={arbitrationInfo.policy}
           >
             <DocumentIcon className="fill-orange h-4 w-4" />
             <span>Relevant Policy</span>
             <ExternalLinkIcon />
-          </ExternalLink>
+          </StoredLink>
           <span className="text-secondaryText">
             (updated <TimeAgo time={arbitrationInfo.updateTime} />)
           </span>

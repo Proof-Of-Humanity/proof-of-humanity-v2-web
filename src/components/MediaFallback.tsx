@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { twMerge } from "tailwind-merge";
 
 interface MediaFallbackProps {
@@ -6,23 +7,26 @@ interface MediaFallbackProps {
   className?: string;
 }
 
-export default function MediaFallback({
-  error = false,
-  label,
-  className,
-}: MediaFallbackProps) {
-  if (error) {
-    return (
-      <div
-        className={twMerge(
-          "bg-grey text-secondaryText flex items-center justify-center p-4 text-center text-sm",
-          className,
-        )}
-      >
-        {label}
-      </div>
-    );
-  }
+const MediaFallback = forwardRef<HTMLDivElement, MediaFallbackProps>(
+  function MediaFallback({ error = false, label, className }, ref) {
+    if (error) {
+      return (
+        <div
+          ref={ref}
+          className={twMerge(
+            "bg-grey text-secondaryText flex items-center justify-center p-4 text-center text-sm",
+            className,
+          )}
+        >
+          {label}
+        </div>
+      );
+    }
 
-  return <div className={twMerge("bg-grey animate-pulse", className)} />;
-}
+    return (
+      <div ref={ref} className={twMerge("bg-grey animate-pulse", className)} />
+    );
+  },
+);
+
+export default MediaFallback;
