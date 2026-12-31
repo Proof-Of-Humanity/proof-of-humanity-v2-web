@@ -10,10 +10,10 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import { mainnet } from "viem/chains";
 import { GraphQLClient, gql } from "graphql-request";
+import { getServerRpc } from "../../src/config/serverRpc";
 
-const SIMULATE = process.env.ETH_STATE_UPDATE_SIMULATE == "true";
+const SIMULATE = process.env.ETH_STATE_UPDATE_SIMULATE === "true";
 console.log("SIMULATE:", SIMULATE);
-const rpcUrl = process.env.MAINNET_RPC;
 const privateKey = process.env.PRIVATE_KEY;
 const TX_BATCH_SIZE = 15;
 
@@ -84,9 +84,11 @@ const gnosisQuery = gql`
 `;
 
 async function updateStateEthGnosis() {
+  // Never submit transactions through a browser key or a public fallback.
+  const rpcUrl = getServerRpc(mainnet.id);
   if (!rpcUrl || !privateKey) {
     throw new Error(
-      "Missing MAINNET_RPC or PRIVATE_KEY in environment variables",
+      "Missing MAINNET_RPC_SERVER or PRIVATE_KEY in environment variables",
     );
   }
 
@@ -125,7 +127,7 @@ async function updateStateEthGnosis() {
 
   const now = Math.floor(Date.now() / 1000);
 
-  let mainnetHumanities: string[] = [];
+  const mainnetHumanities: string[] = [];
   let skip = 0;
   const batchSize = 1000;
 
@@ -140,7 +142,7 @@ async function updateStateEthGnosis() {
     skip += batchSize;
   }
 
-  let gnosisRegistrations: Record<string, { expirationTime: string }> = {};
+  const gnosisRegistrations: Record<string, { expirationTime: string }> = {};
   skip = 0;
 
   while (true) {
@@ -216,7 +218,7 @@ async function updateStateEthGnosis() {
       batchCalls.push({
         target: ccpohAddress,
         allowFailure: false,
-        callData: callData,
+        callData,
       });
     }
 
@@ -287,12 +289,16 @@ export default async (req: Request, context: Context) => {
         headers: { "Content-Type": "application/json" },
       },
     );
-  } catch (error: any) {
-    console.error("Error in scheduled function:", error);
+  } catch (error) {
+    // Viem includes the provider URL in transport errors.
+    console.error(
+      "Error in scheduled function:",
+      error instanceof Error ? error.name : "UnknownError",
+    );
 
     return new Response(
       JSON.stringify({
-        error: error.message,
+        error: "State update failed",
         timestamp: new Date().toISOString(),
       }),
       {
