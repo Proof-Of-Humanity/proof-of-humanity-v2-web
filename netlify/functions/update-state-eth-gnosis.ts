@@ -98,7 +98,14 @@ async function updateStateEthGnosis() {
   const client = createWalletClient({
     account,
     chain: mainnet,
-    transport: http(rpcUrl),
+    transport: http(rpcUrl, {
+      // Capture the HTTP status before viem decodes a JSON-RPC error.
+      onFetchResponse({ ok, status }) {
+        if (!ok) {
+          console.error("[update-state-eth-gnosis] RPC HTTP error", { status });
+        }
+      },
+    }),
   }).extend(publicActions);
 
   const balance = await client.getBalance({ address: account.address });
