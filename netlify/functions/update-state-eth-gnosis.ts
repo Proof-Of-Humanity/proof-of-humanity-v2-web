@@ -83,13 +83,19 @@ const gnosisQuery = gql`
   }
 `;
 
+class StateUpdateError extends Error {
+  constructor(readonly code: "MISSING_CONFIG" | "MISSING_GATEWAY") {
+    super(code);
+  }
+}
+
 async function updateStateEthGnosis() {
   // Never submit transactions through a browser key or a public fallback.
   const rpcUrl = getServerRpc(mainnet.id);
-  if (!rpcUrl || !privateKey) {
-    throw new Error(
-      "Missing MAINNET_RPC_SERVER or PRIVATE_KEY in environment variables",
-    );
+  const mainnetSubgraph = process.env.MAINNET_SUBGRAPH_URL?.trim();
+  const gnosisSubgraph = process.env.GNOSIS_SUBGRAPH_URL?.trim();
+  if (!rpcUrl || !privateKey || !mainnetSubgraph || !gnosisSubgraph) {
+    throw new StateUpdateError("MISSING_CONFIG");
   }
 
   const { getContractInfo } = await import("../../src/contracts/registry");
@@ -114,18 +120,14 @@ async function updateStateEthGnosis() {
     console.warn("WARNING: Account has 0 ETH. Gas estimation might fail.");
   }
 
-  const mainnetClient = new GraphQLClient(process.env.MAINNET_SUBGRAPH_URL!);
-  const gnosisClient = new GraphQLClient(process.env.GNOSIS_SUBGRAPH_URL!);
+  const mainnetClient = new GraphQLClient(mainnetSubgraph);
+  const gnosisClient = new GraphQLClient(gnosisSubgraph);
 
   const contractData = await mainnetClient.request<{
     crossChainGateways: { id: string }[];
   }>(contractQuery);
-  const gateways = contractData.crossChainGateways;
-  if (!gateways || gateways.length === 0) throw new Error("No gateways found");
-
-  const gateway = gateways[gateways.length - 1];
-  if (!gateway) throw new Error("No gateway found");
-  const gatewayId = gateway.id;
+  const gatewayId = contractData.crossChainGateways?.at(-1)?.id;
+  if (!gatewayId) throw new StateUpdateError("MISSING_GATEWAY");
 
   const info = getContractInfo("CrossChainProofOfHumanity", mainnet.id);
   const ccpohAddress =
@@ -297,11 +299,10 @@ export default async (req: Request, context: Context) => {
       },
     );
   } catch (error) {
-    // Viem includes the provider URL in transport errors.
-    console.error(
-      "Error in scheduled function:",
-      error instanceof Error ? error.name : "UnknownError",
-    );
+    // Only log known codes. Provider errors can include the private RPC URL.
+    console.error("[update-state-eth-gnosis] State update failed", {
+      reason: error instanceof StateUpdateError ? error.code : "UPDATE_FAILED",
+    });
 
     return new Response(
       JSON.stringify({
