@@ -15,6 +15,7 @@ import {
   nameToChain as nameToChainTest,
   supportedChains as supportedChainsTest,
 } from "./chains.testnets";
+import { getServerRpc } from "./serverRpc";
 
 const chainExplorers = [
   {
@@ -113,6 +114,8 @@ export function paramToChainAny(param: string): AnySupportedChain | null {
 }
 
 export function getChainRpc(id: number): string | undefined {
+  if (typeof window === "undefined") return getServerRpc(id);
+
   switch (id) {
     case mainnet.id:
       return process.env.MAINNET_RPC;
@@ -135,7 +138,28 @@ export function getChainTransport(id: number) {
   if (!publicRpc) throw new Error("chain not supported");
 
   const primaryRpc = getChainRpc(id);
-  return fallback([...(primaryRpc ? [http(primaryRpc)] : []), http(publicRpc)]);
+  const transport = fallback([
+    ...(primaryRpc ? [http(primaryRpc)] : []),
+    http(publicRpc),
+  ]);
+  if (typeof window !== "undefined" || !primaryRpc) return transport;
+
+  // Viem errors can include the full RPC URL. Sanitize only after viem
+  // handles retries and fallback, before a page or API route can log it.
+  const serverTransport: typeof transport = (options) => {
+    const client = transport(options);
+    return {
+      ...client,
+      async request(args, requestOptions) {
+        try {
+          return await client.request(args, requestOptions);
+        } catch {
+          throw new Error(`RPC request failed on chain ${id}`);
+        }
+      },
+    };
+  };
+  return serverTransport;
 }
 
 export function getForeignChain(chainId: number) {

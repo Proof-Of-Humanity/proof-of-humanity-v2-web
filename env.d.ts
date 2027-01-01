@@ -5,6 +5,10 @@ declare global {
       GNOSIS_RPC: string;
       CHIADO_RPC: string;
       SEPOLIA_RPC: string;
+      MAINNET_RPC_SERVER?: string;
+      GNOSIS_RPC_SERVER?: string;
+      CHIADO_RPC_SERVER?: string;
+      SEPOLIA_RPC_SERVER?: string;
       MAINNET_SUBGRAPH_URL: string;
       GNOSIS_SUBGRAPH_URL: string;
       CHIADO_SUBGRAPH_URL: string;

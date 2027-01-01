@@ -1,4 +1,5 @@
 import { getStore } from "@netlify/blobs";
+import { getServerRpc } from "../config/serverRpc";
 import { ChainSet, configSetSelection } from "../contracts/config";
 import { getContractInfo } from "../contracts/registry";
 import { HyperLogLog } from "./hll";
@@ -16,15 +17,8 @@ type AnalyticsBlob = {
   hll: unknown;
 };
 
-const MAINNET_CHAINS = [
-  { chain: mainnet, rpcEnv: "MAINNET_RPC" },
-  { chain: gnosis, rpcEnv: "GNOSIS_RPC" },
-] as const;
-
-const TESTNET_CHAINS = [
-  { chain: sepolia, rpcEnv: "SEPOLIA_RPC" },
-  { chain: gnosisChiado, rpcEnv: "CHIADO_RPC" },
-] as const;
+const MAINNET_CHAINS = [mainnet, gnosis] as const;
+const TESTNET_CHAINS = [sepolia, gnosisChiado] as const;
 
 export const toUtcDayStart = (unixSeconds: number) =>
   Math.floor(unixSeconds / DAY_SECONDS) * DAY_SECONDS;
@@ -146,13 +140,12 @@ export const isHumanOnAnySupportedChain = async (address: Address) => {
       ? MAINNET_CHAINS
       : TESTNET_CHAINS;
 
-  const checks = chainConfigs.map(async ({ chain, rpcEnv }) => {
+  const checks = chainConfigs.map(async (chain) => {
     try {
-      const rpc = process.env[rpcEnv];
+      const rpc = getServerRpc(chain.id);
       if (!rpc) {
         console.warn("[seer-analytics] isHuman missing rpc", {
           chainId: chain.id,
-          rpcEnv,
         });
         return false;
       }
@@ -178,10 +171,9 @@ export const isHumanOnAnySupportedChain = async (address: Address) => {
       });
 
       return Boolean(isHuman);
-    } catch (error) {
+    } catch {
       console.error("[seer-analytics] isHuman chain error", {
         chainId: chain.id,
-        message: error instanceof Error ? error.message : String(error),
       });
       return false;
     }
