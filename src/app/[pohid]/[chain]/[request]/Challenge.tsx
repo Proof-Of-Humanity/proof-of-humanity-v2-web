@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import ALink from "components/ExternalLink";
+import StoredLink from "components/StoredLink";
 import EvidenceFormFields from "components/EvidenceFormFields";
 import RequestModal, {
   RequestAmountPill,
@@ -11,7 +11,6 @@ import { useLoading } from "hooks/useLoading";
 import useEnoughFunds from "hooks/useEnoughFunds";
 import { resolveTxState } from "utils/txState";
 import useChainParam from "hooks/useChainParam";
-import { ipfs } from "utils/ipfs";
 import { formatEth } from "utils/misc";
 import cn from "classnames";
 import Image from "next/image";
@@ -384,16 +383,16 @@ export default function Challenge({
         </RequestWarning>
 
         <div className="mt-4 flex flex-col items-center justify-center gap-4 text-sm md:flex-row">
-          <ALink
+          <StoredLink
             className="inline-flex items-center gap-2 text-peach"
-            href={ipfs(arbitrationInfo.policy)}
+            value={arbitrationInfo.policy}
           >
             <span>Relevant Policy</span>
             <DocumentIcon className="h-4 w-4 fill-current" />
             <span className="text-secondaryText text-xs">
               (updated <TimeAgo time={arbitrationInfo.updateTime} />)
             </span>
-          </ALink>
+          </StoredLink>
           <label className="text-secondaryText flex cursor-pointer items-center gap-2 text-xs">
             <input
               type="checkbox"

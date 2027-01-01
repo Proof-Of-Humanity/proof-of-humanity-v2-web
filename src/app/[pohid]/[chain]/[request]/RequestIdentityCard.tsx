@@ -9,7 +9,7 @@ import {
   WalletReferenceRow,
 } from "components/IdentityReferenceRow";
 import Label from "components/Label";
-import LoadableImage from "components/LoadableImage";
+import ProfilePhoto from "components/ProfilePhoto";
 import MediaFallback from "components/MediaFallback";
 import Previewed from "components/Previewed";
 import TimeAgo from "components/TimeAgo";
@@ -89,7 +89,9 @@ export async function RevocationBanner({
     <div className="bg-primaryBackground p-4">
       <div className="text-primaryText flex flex-col items-center gap-2 text-center md:flex-row md:justify-between md:text-left">
         Revocation requested - {revocationFile.name}
-        {revocationFile.fileURI && <Attachment uri={revocationFile.fileURI} />}
+        {typeof revocationFile.fileURI === "string" && (
+          <Attachment uri={revocationFile.fileURI} />
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-center text-center text-sm font-normal md:justify-start md:text-left">
         <span className="text-secondaryText mr-2">Requested by</span>
@@ -116,22 +118,15 @@ function ProfileSummary({
   bioClassName: string;
   nameClassName: string;
 }) {
-  const photoUrl = safeIpfsUrl(registrationFile?.photo);
-
   return (
     <>
-      {registrationFile && photoUrl && (
-        <Previewed
-          kind="image"
-          uri={photoUrl}
-          trigger={
-            <LoadableImage
-              className="h-32 w-32 cursor-pointer rounded-full object-cover md:bg-cover md:bg-center md:bg-no-repeat"
-              alt="image"
-              fallbackLabel="Profile photo unavailable"
-              src={photoUrl}
-            />
-          }
+      {registrationFile && (
+        <ProfilePhoto
+          alt="image"
+          className="h-32 w-32 cursor-pointer rounded-full object-cover md:bg-cover md:bg-center md:bg-no-repeat"
+          cardClassName="h-32 w-32 rounded-2xl"
+          previewable
+          value={registrationFile.photo}
         />
       )}
       <span className={nameClassName}>{displayedClaimerName}</span>

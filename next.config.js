@@ -95,16 +95,6 @@ const nextConfig = {
     ATLAS_URI: process.env.ATLAS_URI,
     USER_SETTINGS_URL: process.env.USER_SETTINGS_URL,
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: ipfsGatewayHostname,
-        port: "",
-        pathname: "/ipfs/**",
-      },
-    ],
-  },
   eslint: {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors.

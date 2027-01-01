@@ -7,7 +7,7 @@ import type { Hash } from "viem";
 
 import ActionButton from "components/ActionButton";
 import AuthGuard from "components/AuthGuard";
-import ALink from "components/ExternalLink";
+import StoredLink from "components/StoredLink";
 import Field from "components/Field";
 import FileUploadZone from "components/FileUploadZone";
 import Label from "components/Label";
@@ -22,7 +22,6 @@ import { useLoading } from "hooks/useLoading";
 import DocumentIcon from "icons/NoteMajor.svg";
 import { useProfileOptimistic } from "optimistic/profile";
 import type { ProfileOptimisticOverlay } from "optimistic/types";
-import { ipfs } from "utils/ipfs";
 import { formatEth } from "utils/misc";
 import { resolveTxState } from "utils/txState";
 
@@ -142,13 +141,13 @@ export default function RevokeModal({
             Request removal from the registry. Anyone can challenge it during
             the review window.
           </p>
-          <ALink
+          <StoredLink
             className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-peach"
-            href={ipfs(arbitrationInfo.policy)}
+            value={arbitrationInfo.policy}
           >
             <DocumentIcon className="h-4 w-4 fill-current" />
             Registry policy
-          </ALink>
+          </StoredLink>
         </div>
 
         <RevokeConsequences

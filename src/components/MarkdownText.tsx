@@ -1,4 +1,5 @@
 import ReactMarkdown from "react-markdown";
+import MarkdownLink from "./MarkdownLink";
 
 interface MarkdownTextProps {
   text: string;
@@ -11,12 +12,11 @@ export default function MarkdownText({ text, className }: MarkdownTextProps) {
   return (
     <ReactMarkdown
       className={className}
+      transformLinkUri={null}
       components={{
         a: ({ node: _node, ...props }) => (
-          <a
+          <MarkdownLink
             className="text-peach underline underline-offset-2 hover:opacity-80"
-            target="_blank"
-            rel="noopener noreferrer"
             {...props}
           />
         ),

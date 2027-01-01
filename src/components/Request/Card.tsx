@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Address, Hash } from "viem";
 import ChainLogo from "components/ChainLogo";
 import ErrorBoundary from "components/ErrorBoundary";
-import LoadableImage from "components/LoadableImage";
+import CheckedImage from "components/CheckedImage";
 import MediaFallback from "components/MediaFallback";
 import { WinnerClaimFragment } from "generated/graphql";
 import useIPFS from "hooks/useIPFS";
@@ -14,7 +14,8 @@ import { EvidenceFile, RegistrationFile } from "types/docs";
 import { shortenAddress } from "utils/address";
 import { getStatusTooltip, RequestStatus } from "utils/status";
 import { prettifyId } from "utils/identifier";
-import { safeIpfsUrl } from "utils/ipfs";
+import { toGatewayUrl } from "utils/imageGuard";
+import { photoRef, safeIpfsUrl } from "utils/ipfs";
 import { getDisplayName } from "utils/name";
 import { RequestsQueryItem } from "./Grid";
 import StatusBadge from "./StatusBadge";
@@ -117,15 +118,15 @@ const Content = ({
       ? humanity.registration.claimer.id
       : requester;
 
-  const photo = safeIpfsUrl(data?.photo) ?? null;
+  const photo = toGatewayUrl(safeIpfsUrl(data?.photo));
   const isMediaLoading =
     Boolean(evidenceUri && !evidenceFile && !evidenceError) ||
     Boolean(evidenceFile?.fileURI && !data && !dataError);
 
   return (
     <>
-      {photo ? (
-        <LoadableImage
+      {photoRef(data?.photo) ? (
+        <CheckedImage
           alt={name || "Profile photo"}
           className={cn(
             "absolute w-full object-cover",
@@ -133,8 +134,8 @@ const Content = ({
               ? "request-card-media"
               : "inset-0 h-full transition-transform duration-200 ease-premium group-hover:scale-105",
           )}
-          fallbackLabel="Profile photo unavailable"
-          src={photo}
+          fallbackLabel="Photo not previewed"
+          url={photo}
         />
       ) : isMediaLoading ? (
         <MediaFallback className="absolute inset-0" />

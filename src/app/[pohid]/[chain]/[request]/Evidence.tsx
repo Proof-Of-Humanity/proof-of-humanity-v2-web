@@ -61,9 +61,9 @@ function Item({ number, item, isPending }: ItemInterface) {
                 </span>
               )}
             </div>
-            {ipfsUri && <Attachment uri={ipfsUri} />}
+            {typeof ipfsUri === "string" && <Attachment uri={ipfsUri} />}
           </div>
-          {description && (
+          {typeof description === "string" && description.trim() && (
             <MarkdownText
               className="text-secondaryText mt-1 break-words text-sm font-normal leading-5"
               text={description}

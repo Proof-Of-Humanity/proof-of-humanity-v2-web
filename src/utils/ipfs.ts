@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const getGatewayOrigin = () => {
+export const getGatewayOrigin = () => {
   const gateway = process.env.REACT_APP_IPFS_GATEWAY?.trim().replace(
     /^https?:\/\//i,
     "",
@@ -14,6 +14,10 @@ const getGatewayOrigin = () => {
     throw new Error("Invalid IPFS gateway configuration.");
   }
 };
+
+/** A stored photo reference as a trimmed non-empty string; registration JSON is not validated, so anything else is null. */
+export const photoRef = (value: unknown): string | null =>
+  typeof value === "string" ? value.trim() || null : null;
 
 export const safeIpfsUrl = (uri?: string | null) => {
   if (!uri) return null;
@@ -31,14 +35,6 @@ export const safeIpfsUrl = (uri?: string | null) => {
   } catch {
     return null;
   }
-};
-
-export const ipfs = (uri: string) => {
-  const url = safeIpfsUrl(uri);
-
-  if (!url) throw new Error("Invalid IPFS URI.");
-
-  return url;
 };
 
 export const ipfsFetch = async <F>(ipfsURI: string) => {
